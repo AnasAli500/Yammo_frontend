@@ -72,20 +72,22 @@ function computeProfitFromSales(rawSales = []) {
     let totalCostSum = 0;
 
     const items = rawItems.map((item) => {
+      const isCustom = Boolean(item.isCustom);
       const qty = Number(item.quantity ?? item.qty ?? 0);
       const sellingPrice = Number(item.sellingPrice ?? 0);
-      const costPrice = Number(
+      const rawCost =
         item.costPrice !== undefined && item.costPrice !== null
           ? item.costPrice
           : (item.purchasePrice !== undefined && item.purchasePrice !== null
               ? item.purchasePrice
-              : (item.product?.costPrice ?? item.product?.purchasePrice ?? 0))
-      );
+              : (item.product?.costPrice ?? item.product?.purchasePrice));
+      const hasCostPrice = rawCost !== undefined && rawCost !== null && !Number.isNaN(Number(rawCost));
+      const costPrice = hasCostPrice ? Number(rawCost) : 0;
       const lineDiscount = Number(item.discount ?? item.lineDiscount ?? 0);
 
       const lineRevenue = roundMoney(sellingPrice * qty - lineDiscount);
-      const lineCost = roundMoney(costPrice * qty);
-      const lineProfit = roundMoney((sellingPrice - costPrice) * qty - lineDiscount);
+      const lineCost = hasCostPrice ? roundMoney(costPrice * qty) : 0;
+      const lineProfit = hasCostPrice ? roundMoney((sellingPrice - costPrice) * qty - lineDiscount) : 0;
 
       lineProfitsSum += lineProfit;
       lineRevenuesSum += (sellingPrice * qty - lineDiscount);
@@ -94,6 +96,8 @@ function computeProfitFromSales(rawSales = []) {
       let categoryName = 'General';
       if (item.categoryName) {
         categoryName = item.categoryName;
+      } else if (isCustom) {
+        categoryName = 'Custom Product';
       } else if (item.product && typeof item.product === 'object') {
         if (typeof item.product.category === 'object' && item.product.category?.name) {
           categoryName = item.product.category.name;
@@ -105,6 +109,8 @@ function computeProfitFromSales(rawSales = []) {
       return {
         productName: item.productName || item.product?.name || 'Product',
         categoryName: categoryName || 'General',
+        isCustom,
+        hasCostPrice,
         qty,
         sellingPrice: roundMoney(sellingPrice),
         costPrice: roundMoney(costPrice),
@@ -1095,10 +1101,18 @@ export default function ProfitReport() {
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40">
                                       {(sale.items || []).map((item, idx) => {
                                         const isLineProfitPos = item.lineProfit >= 0;
+                                        const missingCost = item.hasCostPrice === false;
                                         return (
                                           <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
                                             <td className="whitespace-nowrap px-3 py-2.5 font-semibold text-slate-800 dark:text-slate-200">
-                                              {item.productName}
+                                              <div className="flex items-center gap-1.5">
+                                                <span>{item.productName}</span>
+                                                {item.isCustom && (
+                                                  <span className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                                                    Custom
+                                                  </span>
+                                                )}
+                                              </div>
                                             </td>
                                             <td className="whitespace-nowrap px-3 py-2.5 text-slate-500 dark:text-slate-400">
                                               {item.categoryName}
@@ -1110,21 +1124,29 @@ export default function ProfitReport() {
                                               {money(item.sellingPrice)}
                                             </td>
                                             <td className="whitespace-nowrap px-3 py-2.5 text-right font-medium text-slate-500 dark:text-slate-400">
-                                              {money(item.costPrice)}
+                                              {missingCost ? (
+                                                <span title="Cost price not provided" className="italic text-slate-400">—</span>
+                                              ) : (
+                                                money(item.costPrice)
+                                              )}
                                             </td>
                                             <td className="whitespace-nowrap px-3 py-2.5 text-right font-medium text-slate-500 dark:text-slate-400">
                                               {item.lineDiscount > 0 ? `-${money(item.lineDiscount)}` : '$0.00'}
                                             </td>
                                             <td className="whitespace-nowrap px-3 py-2.5 text-right">
-                                              <span
-                                                className={`font-bold ${
-                                                  isLineProfitPos
-                                                    ? 'text-emerald-600 dark:text-emerald-400'
-                                                    : 'text-rose-600 dark:text-rose-400'
-                                                }`}
-                                              >
-                                                {money(item.lineProfit)}
-                                              </span>
+                                              {missingCost ? (
+                                                <span title="Profit cannot be calculated without cost price" className="italic text-slate-400">—</span>
+                                              ) : (
+                                                <span
+                                                  className={`font-bold ${
+                                                    isLineProfitPos
+                                                      ? 'text-emerald-600 dark:text-emerald-400'
+                                                      : 'text-rose-600 dark:text-rose-400'
+                                                  }`}
+                                                >
+                                                  {money(item.lineProfit)}
+                                                </span>
+                                              )}
                                             </td>
                                           </tr>
                                         );

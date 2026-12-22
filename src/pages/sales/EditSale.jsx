@@ -32,9 +32,12 @@ export default function EditSale() {
       setCustomer(sale.customer?._id || '');
       setItems(
         sale.items.map((i) => ({
-          product: i.product?._id || i.product,
+          isCustom: Boolean(i.isCustom || !i.product),
+          product: i.product?._id || i.product || '',
+          productName: i.productName || '',
           quantity: i.quantity,
           sellingPrice: i.sellingPrice,
+          costPrice: i.costPrice !== undefined && i.costPrice !== null ? i.costPrice : '',
           discount: i.discount || 0,
         }))
       );
@@ -88,6 +91,21 @@ export default function EditSale() {
     e.preventDefault();
     for (let idx = 0; idx < items.length; idx++) {
       const row = items[idx];
+      if (row.isCustom) {
+        if (!row.productName?.trim()) {
+          toast.error(`Row ${idx + 1}: Custom product name is required.`);
+          return;
+        }
+        if (Number(row.quantity) < 1) {
+          toast.error(`Row ${idx + 1}: Quantity must be at least 1.`);
+          return;
+        }
+        if (Number(row.sellingPrice) < 0) {
+          toast.error(`Row ${idx + 1}: Selling price cannot be negative.`);
+          return;
+        }
+        continue;
+      }
       const p = products.find((x) => x._id === row.product);
       if (p) {
         if (p.currentStock <= 0) {
@@ -105,12 +123,27 @@ export default function EditSale() {
     try {
       await api.put(`/sales/${id}`, {
         customer,
-        items: items.map((i) => ({
-          product: i.product,
-          quantity: Number(i.quantity),
-          sellingPrice: Number(i.sellingPrice),
-          discount: Number(i.discount || 0),
-        })),
+        items: items.map((i) => {
+          if (i.isCustom) {
+            return {
+              isCustom: true,
+              productName: i.productName.trim(),
+              quantity: Number(i.quantity),
+              sellingPrice: Number(i.sellingPrice),
+              costPrice:
+                i.costPrice !== '' && i.costPrice !== null && i.costPrice !== undefined
+                  ? Number(i.costPrice)
+                  : null,
+              discount: Number(i.discount || 0),
+            };
+          }
+          return {
+            product: i.product,
+            quantity: Number(i.quantity),
+            sellingPrice: Number(i.sellingPrice),
+            discount: Number(i.discount || 0),
+          };
+        }),
         discount: Number(discount || 0),
         paid: Number(paid || 0),
         notes,
@@ -178,6 +211,99 @@ export default function EditSale() {
             const lineGross = Number(item.sellingPrice || 0) * Number(item.quantity || 0);
             const lineDisc = Number(item.discount || 0);
             const lineTotal = Math.max(lineGross - lineDisc, 0);
+
+            if (item.isCustom) {
+              return (
+                <div
+                  key={index}
+                  className="grid gap-2 md:grid-cols-12 items-center bg-amber-50/60 dark:bg-amber-950/20 p-2.5 rounded-xl border border-amber-200/80 dark:border-amber-800/50"
+                >
+                  <div className="md:col-span-4 space-y-1">
+                    <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                      Custom Product
+                    </span>
+                    <input
+                      className="input"
+                      type="text"
+                      value={item.productName}
+                      onChange={(e) => changeItem(index, 'productName', e.target.value)}
+                      placeholder="Custom product name"
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="label text-xs md:hidden">Qty</label>
+                    <input
+                      className="input"
+                      type="number"
+                      min="1"
+                      value={item.quantity}
+                      onChange={(e) => changeItem(index, 'quantity', e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="label text-xs md:hidden">Price ($)</label>
+                    <input
+                      className="input"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={item.sellingPrice}
+                      onChange={(e) => changeItem(index, 'sellingPrice', e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="label text-xs md:hidden">Line Discount ($)</label>
+                    <input
+                      className="input"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={item.discount}
+                      onChange={(e) => changeItem(index, 'discount', e.target.value)}
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div className="md:col-span-2 flex items-center justify-between md:justify-end gap-2">
+                    <div className="text-right">
+                      <p className="font-bold text-slate-900 dark:text-white">{money(lineTotal)}</p>
+                      {lineDisc > 0 && <p className="text-[10px] text-rose-500">Disc: -{money(lineDisc)}</p>}
+                    </div>
+                    {items.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeItem(index)}
+                        className="text-rose-500 hover:text-rose-700 font-bold p-1 text-base"
+                        title="Remove item"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                  <div className="col-span-full md:col-span-12 pt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-amber-200/60 dark:border-amber-800/40 mt-1">
+                    <span className="text-slate-500 dark:text-slate-400">
+                      Unregistered item · No stock deduction
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <label className="text-slate-500 dark:text-slate-400 font-medium">
+                        Cost Price ($):
+                      </label>
+                      <input
+                        className="input w-24 py-1 px-2 text-xs"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={item.costPrice}
+                        onChange={(e) => changeItem(index, 'costPrice', e.target.value)}
+                        placeholder="Optional"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             return (
               <div key={index} className="grid gap-2 md:grid-cols-12 items-center bg-slate-50/50 dark:bg-slate-800/30 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
@@ -336,12 +462,12 @@ export default function EditSale() {
         <div className="flex gap-3">
           {(() => {
             const hasOutOfStock = items.some((i) => {
-              if (!i.product) return false;
+              if (i.isCustom || !i.product) return false;
               const p = products.find((x) => x._id === i.product);
               return p && p.currentStock <= 0;
             });
             const hasExceeded = items.some((i) => {
-              if (!i.product) return false;
+              if (i.isCustom || !i.product) return false;
               const p = products.find((x) => x._id === i.product);
               return p && Number(i.quantity) > p.currentStock;
             });

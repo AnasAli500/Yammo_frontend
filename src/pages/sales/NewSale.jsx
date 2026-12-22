@@ -32,6 +32,16 @@ export default function NewSale() {
   const [newCustomerName, setNewCustomerName] = useState('');
   const [savingCustomer, setSavingCustomer] = useState(false);
 
+  // Custom Product Modal state
+  const [openCustomModal, setOpenCustomModal] = useState(false);
+  const [customForm, setCustomForm] = useState({
+    productName: '',
+    sellingPrice: '',
+    quantity: 1,
+    costPrice: '',
+  });
+  const [customError, setCustomError] = useState('');
+
   const getDefaultCustomerId = (custList) => {
     const walkIn = custList.find((c) => c.isWalkIn) || custList.find((c) => c.name === 'Normal Customer');
     return walkIn ? walkIn._id : (custList[0]?._id || '');
@@ -125,6 +135,79 @@ export default function NewSale() {
     }
   };
 
+  const handleOpenCustomModal = () => {
+    setCustomForm({
+      productName: '',
+      sellingPrice: '',
+      quantity: 1,
+      costPrice: '',
+    });
+    setCustomError('');
+    setOpenCustomModal(true);
+  };
+
+  const handleAddCustomProduct = (e) => {
+    e.preventDefault();
+    setCustomError('');
+
+    const trimmedName = customForm.productName.trim();
+    if (!trimmedName) {
+      setCustomError('Product Name is required.');
+      return;
+    }
+
+    if (customForm.sellingPrice === '' || customForm.sellingPrice === null) {
+      setCustomError('Selling Price is required.');
+      return;
+    }
+    const sellingPrice = Number(customForm.sellingPrice);
+    if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
+      setCustomError('Selling Price must be a non-negative number.');
+      return;
+    }
+
+    if (customForm.quantity === '' || customForm.quantity === null) {
+      setCustomError('Quantity is required.');
+      return;
+    }
+    const quantity = Number(customForm.quantity);
+    if (!Number.isFinite(quantity) || quantity < 1) {
+      setCustomError('Quantity must be at least 1.');
+      return;
+    }
+
+    let costPrice = '';
+    if (customForm.costPrice !== '' && customForm.costPrice !== null) {
+      const parsedCost = Number(customForm.costPrice);
+      if (!Number.isFinite(parsedCost) || parsedCost < 0) {
+        setCustomError('Cost Price cannot be negative.');
+        return;
+      }
+      costPrice = parsedCost;
+    }
+
+    const customItem = {
+      isCustom: true,
+      categoryId: '',
+      product: '',
+      productName: trimmedName,
+      sellingPrice,
+      quantity,
+      costPrice,
+      discount: 0,
+    };
+
+    setError('');
+    setItems((rows) => {
+      const isOnlyBlankRow =
+        rows.length === 1 && !rows[0].isCustom && !rows[0].categoryId && !rows[0].product;
+      return isOnlyBlankRow ? [customItem] : [...rows, customItem];
+    });
+
+    toast.success(`Added custom product "${trimmedName}"`);
+    setOpenCustomModal(false);
+  };
+
   const handleCategoryChange = (index, categoryId) => {
     setError('');
     setItems((rows) =>
@@ -193,14 +276,44 @@ export default function NewSale() {
       return 'At least one product is required.';
     }
 
-    const hasNoProduct = items.every((i) => !i.product);
-    if (hasNoProduct) {
-      return 'At least one product must be selected.';
+    const hasAnyProduct = items.some((i) =>
+      i.isCustom ? Boolean(i.productName?.trim()) : Boolean(i.product)
+    );
+    if (!hasAnyProduct) {
+      return 'At least one product must be selected or added.';
     }
 
     for (let idx = 0; idx < items.length; idx++) {
       const row = items[idx];
       const rowNum = idx + 1;
+
+      if (row.isCustom) {
+        if (!row.productName || !row.productName.trim()) {
+          return `Row ${rowNum}: Custom product name is required.`;
+        }
+        const qty = Number(row.quantity);
+        if (!Number.isFinite(qty) || qty < 1) {
+          return `Row ${rowNum}: Quantity must be at least 1.`;
+        }
+        if (row.sellingPrice === '' || row.sellingPrice === null || row.sellingPrice === undefined) {
+          return `Row ${rowNum}: Selling price is required.`;
+        }
+        const price = Number(row.sellingPrice);
+        if (!Number.isFinite(price) || price < 0) {
+          return `Row ${rowNum}: Selling price cannot be negative.`;
+        }
+        if (row.costPrice !== '' && row.costPrice !== null && row.costPrice !== undefined) {
+          const cost = Number(row.costPrice);
+          if (!Number.isFinite(cost) || cost < 0) {
+            return `Row ${rowNum}: Cost price cannot be negative.`;
+          }
+        }
+        const lineDisc = Number(row.discount || 0);
+        if (!Number.isFinite(lineDisc) || lineDisc < 0) {
+          return `Row ${rowNum}: Line discount cannot be negative.`;
+        }
+        continue;
+      }
 
       if (!row.categoryId) {
         return `Row ${rowNum}: Please select a category.`;
@@ -273,12 +386,27 @@ export default function NewSale() {
     try {
       await api.post('/sales', {
         customer,
-        items: items.map((i) => ({
-          product: i.product,
-          quantity: Number(i.quantity),
-          sellingPrice: Number(i.sellingPrice),
-          discount: Number(i.discount || 0),
-        })),
+        items: items.map((i) => {
+          if (i.isCustom) {
+            return {
+              isCustom: true,
+              productName: i.productName.trim(),
+              quantity: Number(i.quantity),
+              sellingPrice: Number(i.sellingPrice),
+              costPrice:
+                i.costPrice !== '' && i.costPrice !== null && i.costPrice !== undefined
+                  ? Number(i.costPrice)
+                  : null,
+              discount: Number(i.discount || 0),
+            };
+          }
+          return {
+            product: i.product,
+            quantity: Number(i.quantity),
+            sellingPrice: Number(i.sellingPrice),
+            discount: Number(i.discount || 0),
+          };
+        }),
         discount: Number(discount || 0),
         paid: Number(paid || 0),
         notes,
@@ -379,6 +507,143 @@ export default function NewSale() {
             const lineGross = Number(item.sellingPrice || 0) * Number(item.quantity || 0);
             const lineDisc = Number(item.discount || 0);
             const lineTotal = Math.max(lineGross - lineDisc, 0);
+
+            if (item.isCustom) {
+              const hasCost =
+                item.costPrice !== '' && item.costPrice !== null && item.costPrice !== undefined;
+              const estProfit = hasCost
+                ? (Number(item.sellingPrice || 0) - Number(item.costPrice || 0)) *
+                    Number(item.quantity || 0) -
+                  lineDisc
+                : null;
+
+              return (
+                <div
+                  key={index}
+                  className="grid gap-2 md:grid-cols-12 items-center bg-amber-50/60 dark:bg-amber-950/20 p-2.5 rounded-xl border border-amber-200/80 dark:border-amber-800/50"
+                >
+                  {/* 1. Custom Badge */}
+                  <div className="md:col-span-3 flex flex-col justify-center">
+                    <span className="inline-flex w-fit items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                      Custom Product
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Unregistered item
+                    </span>
+                  </div>
+
+                  {/* 2. Product Name */}
+                  <div className="md:col-span-3">
+                    <label className="label text-xs md:hidden">Product Name</label>
+                    <input
+                      className="input"
+                      type="text"
+                      value={item.productName}
+                      onChange={(e) => changeItem(index, 'productName', e.target.value)}
+                      placeholder="Custom product name"
+                      required
+                    />
+                  </div>
+
+                  {/* 3. Qty */}
+                  <div className="md:col-span-1">
+                    <label className="label text-xs md:hidden">Qty</label>
+                    <input
+                      className="input"
+                      type="number"
+                      min="1"
+                      value={item.quantity}
+                      onChange={(e) => changeItem(index, 'quantity', e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  {/* 4. Price ($) */}
+                  <div className="md:col-span-2">
+                    <label className="label text-xs md:hidden">Price ($)</label>
+                    <input
+                      className="input"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={item.sellingPrice}
+                      onChange={(e) => changeItem(index, 'sellingPrice', e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  {/* 5. Line Discount ($) */}
+                  <div className="md:col-span-1">
+                    <label className="label text-xs md:hidden">Line Discount ($)</label>
+                    <input
+                      className="input"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={item.discount}
+                      onChange={(e) => changeItem(index, 'discount', e.target.value)}
+                      placeholder="0.00"
+                    />
+                  </div>
+
+                  {/* 6. Line Total */}
+                  <div className="md:col-span-2 flex items-center justify-between md:justify-end gap-2">
+                    <div className="text-right">
+                      <p className="font-bold text-slate-900 dark:text-white">{money(lineTotal)}</p>
+                      {lineDisc > 0 && (
+                        <p className="text-[10px] text-rose-500">Disc: -{money(lineDisc)}</p>
+                      )}
+                    </div>
+                    {items.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeItem(index)}
+                        className="text-rose-500 hover:text-rose-700 font-bold p-1 text-base transition-colors"
+                        title="Remove item"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Custom item meta bar */}
+                  <div className="col-span-full md:col-span-12 pt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-amber-200/60 dark:border-amber-800/40 mt-1">
+                    <span className="text-slate-500 dark:text-slate-400">
+                      Not saved to inventory · No stock deduction
+                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <label className="text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+                          Cost Price ($):
+                        </label>
+                        <input
+                          className="input w-24 py-1 px-2 text-xs"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={item.costPrice}
+                          onChange={(e) => changeItem(index, 'costPrice', e.target.value)}
+                          placeholder="Optional"
+                        />
+                      </div>
+                      {estProfit !== null ? (
+                        <span
+                          className={`font-semibold ${
+                            estProfit >= 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          Est. Profit: {money(estProfit)}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic">No cost price</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             // Filter products for this category
             const categoryProducts = products.filter(
@@ -525,9 +790,18 @@ export default function NewSale() {
             );
           })}
 
-          <Button type="button" variant="secondary" onClick={addItem}>
-            + Add product
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" onClick={addItem}>
+              + Add product
+            </Button>
+            <button
+              type="button"
+              onClick={handleOpenCustomModal}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 transition hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50"
+            >
+              + Custom Product
+            </button>
+          </div>
         </div>
 
         {/* Calculation Totals Card */}
@@ -594,16 +868,18 @@ export default function NewSale() {
 
         {(() => {
           const hasOutOfStock = items.some((i) => {
-            if (!i.product) return false;
+            if (i.isCustom || !i.product) return false;
             const p = products.find((x) => x._id === i.product);
             return p && p.currentStock <= 0;
           });
           const hasExceededStock = items.some((i) => {
-            if (!i.product) return false;
+            if (i.isCustom || !i.product) return false;
             const p = products.find((x) => x._id === i.product);
             return p && Number(i.quantity) > p.currentStock;
           });
-          const hasNoSelectedProducts = !items.some((i) => i.product);
+          const hasNoSelectedProducts = !items.some((i) =>
+            i.isCustom ? Boolean(i.productName?.trim()) : Boolean(i.product)
+          );
           const isButtonDisabled = submitting || hasOutOfStock || hasExceededStock || hasNoSelectedProducts;
 
           return (
@@ -646,6 +922,136 @@ export default function NewSale() {
             <Button type="submit" disabled={savingCustomer}>
               {savingCustomer ? 'Saving...' : 'Save Customer'}
             </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Add Custom Product Modal */}
+      <Modal
+        open={openCustomModal}
+        title="Add Custom Product"
+        onClose={() => setOpenCustomModal(false)}
+      >
+        <form onSubmit={handleAddCustomProduct} className="space-y-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Sell an unregistered product directly in this sale. It will not be saved to your Products or Inventory.
+          </p>
+
+          <div>
+            <label className="label">
+              Product Name <span className="text-rose-500">*</span>
+            </label>
+            <input
+              className="input"
+              type="text"
+              placeholder="e.g. USB-C Adapter"
+              value={customForm.productName}
+              onChange={(e) => {
+                setCustomError('');
+                setCustomForm((f) => ({ ...f, productName: e.target.value }));
+              }}
+              required
+              autoFocus
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label">
+                Selling Price ($) <span className="text-rose-500">*</span>
+              </label>
+              <input
+                className="input"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value={customForm.sellingPrice}
+                onChange={(e) => {
+                  setCustomError('');
+                  setCustomForm((f) => ({ ...f, sellingPrice: e.target.value }));
+                }}
+                required
+              />
+            </div>
+
+            <div>
+              <label className="label">
+                Quantity <span className="text-rose-500">*</span>
+              </label>
+              <input
+                className="input"
+                type="number"
+                min="1"
+                step="1"
+                value={customForm.quantity}
+                onChange={(e) => {
+                  setCustomError('');
+                  setCustomForm((f) => ({ ...f, quantity: e.target.value }));
+                }}
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="label">
+              Cost Price ($) <span className="text-xs font-normal text-slate-400">(optional — used for profit calculation)</span>
+            </label>
+            <input
+              className="input"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Optional"
+              value={customForm.costPrice}
+              onChange={(e) => {
+                setCustomError('');
+                setCustomForm((f) => ({ ...f, costPrice: e.target.value }));
+              }}
+            />
+          </div>
+
+          {/* Live preview */}
+          {customForm.sellingPrice !== '' && Number(customForm.quantity) >= 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800/50">
+              <span className="text-slate-600 dark:text-slate-300">
+                Line Total:{' '}
+                <strong className="text-slate-900 dark:text-white">
+                  {money(Math.max(Number(customForm.sellingPrice || 0) * Number(customForm.quantity || 0), 0))}
+                </strong>
+              </span>
+              {customForm.costPrice !== '' && Number(customForm.costPrice) >= 0 && (
+                <span
+                  className={`font-semibold ${
+                    (Number(customForm.sellingPrice) - Number(customForm.costPrice)) *
+                      Number(customForm.quantity) >=
+                    0
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
+                  }`}
+                >
+                  Est. Profit:{' '}
+                  {money(
+                    (Number(customForm.sellingPrice) - Number(customForm.costPrice)) *
+                      Number(customForm.quantity)
+                  )}
+                </span>
+              )}
+            </div>
+          )}
+
+          {customError && <Alert type="error">{customError}</Alert>}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setOpenCustomModal(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">Add to Sale</Button>
           </div>
         </form>
       </Modal>

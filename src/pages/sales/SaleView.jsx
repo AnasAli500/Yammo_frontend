@@ -83,7 +83,7 @@ export default function SaleView() {
       head: [['Product Name', 'SKU', 'Qty', 'Unit Price', 'Discount', 'Total']],
       body: sale.items.map((i) => [
         i.productName,
-        i.sku || '-',
+        i.isCustom ? 'Custom' : (i.sku || '-'),
         i.quantity,
         `$${i.sellingPrice.toFixed(2)}`,
         `$${i.discount.toFixed(2)}`,
@@ -229,7 +229,14 @@ export default function SaleView() {
               {sale.items.map((i) => (
                 <tr key={i._id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
                   <td className="py-3.5 px-2">
-                    <p className="font-bold text-slate-900 dark:text-white">{i.productName}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="font-bold text-slate-900 dark:text-white">{i.productName}</p>
+                      {i.isCustom && (
+                        <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                          Custom
+                        </span>
+                      )}
+                    </div>
                     {i.sku && <p className="text-[11px] font-mono text-slate-400">SKU: {i.sku}</p>}
                   </td>
                   <td className="py-3.5 px-2 text-center font-semibold">{i.quantity}</td>
