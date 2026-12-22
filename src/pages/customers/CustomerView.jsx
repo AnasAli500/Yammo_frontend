@@ -173,29 +173,46 @@ export default function CustomerView() {
             <p className="text-xs text-slate-400 italic py-4 text-center">No sales recorded yet.</p>
           ) : (
             <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-              {sales.map((s) => (
-                <div key={s._id} className="py-2.5 flex items-center justify-between text-xs sm:text-sm">
-                  <div>
-                    <Link
-                      to={`/sales/${s._id}`}
-                      className="font-mono font-bold text-brand-600 hover:underline dark:text-brand-400"
-                    >
-                      {s.invoiceNumber}
-                    </Link>
-                    <p className="text-[11px] text-slate-400">{formatDate(s.date)}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-slate-900 dark:text-white">{money(s.total)}</p>
-                    <div className="flex items-center gap-1.5 justify-end">
-                      <span className="text-xs text-emerald-600">Paid: {money(s.paid)}</span>
-                      {s.debt > 0 && (
-                        <span className="text-xs font-bold text-rose-500">Debt: {money(s.debt)}</span>
+              {sales.map((s) => {
+                const saleItems = s.items?.length ? s.items : s.customItems || [];
+                const itemNames = saleItems
+                  .map((i) => (i.quantity > 1 ? `${i.productName} ×${i.quantity}` : i.productName))
+                  .join(', ');
+                return (
+                  <div key={s._id} className="py-2.5 flex items-start justify-between gap-3 text-xs sm:text-sm">
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`/sales/${s._id}`}
+                        className="font-mono font-bold text-brand-600 hover:underline dark:text-brand-400"
+                      >
+                        {s.invoiceNumber}
+                      </Link>
+                      {itemNames && (
+                        <p
+                          className="mt-0.5 text-xs font-medium text-slate-700 dark:text-slate-200 break-words"
+                          title={itemNames}
+                        >
+                          {itemNames}
+                        </p>
                       )}
-                      <Badge status={s.paymentStatus}>{s.paymentStatus}</Badge>
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        {formatDate(s.date)}
+                        {s.createdBy?.name ? ` · By: ${s.createdBy.name}` : ''}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="font-bold text-slate-900 dark:text-white">{money(s.total)}</p>
+                      <div className="flex items-center gap-1.5 justify-end flex-wrap">
+                        <span className="text-xs text-emerald-600">Paid: {money(s.paid)}</span>
+                        {s.debt > 0 && (
+                          <span className="text-xs font-bold text-rose-500">Debt: {money(s.debt)}</span>
+                        )}
+                        <Badge status={s.paymentStatus}>{s.paymentStatus}</Badge>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
