@@ -17,8 +17,8 @@ function resolveBaseUrl() {
     return 'http://localhost:5000/api';
   }
 
-  // Fallback to deployed Railway backend
-  return 'https://ecomerce-backend-production-335a.up.railway.app/api';
+  // Proxy API requests through Vercel rewrites in production
+  return '/api';
 }
 
 export const API_BASE_URL = resolveBaseUrl();
