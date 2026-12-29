@@ -23,7 +23,7 @@ export async function exportReportPdf(title, report) {
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text('JILE ELECTRONICS', 14, 16);
+  doc.text('YAMMO_BEUTY', 14, 16);
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
@@ -54,7 +54,7 @@ export async function exportReportPdf(title, report) {
   const finalY = doc.lastAutoTable.finalY + 12;
   doc.setFontSize(9);
   doc.setTextColor(100, 116, 139);
-  doc.text('Generated automatically by JILE Electronics Management System.', 14, finalY);
+  doc.text('Generated automatically by YAMMO_BEUTY Management System.', 14, finalY);
 
   doc.save(`${title.replace(/\s+/g, '-').toLowerCase()}.pdf`);
 }

@@ -104,12 +104,12 @@ export default function Sidebar({ onNavigate }) {
       <div className="border-b border-slate-800/80 px-5 py-4">
         <div className="flex items-center gap-3">
           <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1 shadow-md shadow-slate-950/50 ring-2 ring-brand-500/30">
-            <img src="/logo.png" alt="JILE Electronics" className="h-full w-full object-contain" />
+            <img src="/logo.png" alt="YAMMO_BEUTY" className="h-full w-full object-contain" />
           </div>
           <div>
-            <h1 className="text-base font-extrabold tracking-wide text-white flex items-center gap-1">
-              <span className="text-rose-500">JILE</span>
-              <span className="text-brand-400">Electronics</span>
+            <h1 className="text-base font-extrabold tracking-wide text-white flex items-center">
+              <span className="text-rose-500">YAMMO</span>
+              <span className="text-brand-400">_BEUTY</span>
             </h1>
             <p className="text-[11px] font-medium text-slate-400">Management System</p>
           </div>

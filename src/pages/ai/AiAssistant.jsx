@@ -117,8 +117,8 @@ const SUGGESTIONS = [
     category: 'Guide',
     labelEn: 'How to Use This System',
     labelSo: 'Sida loo Isticmaalo',
-    promptEn: 'Explain how to use the JILE Electronics system modules step by step.',
-    promptSo: 'Sidee loo isticmaalaa nidaamka JILE Electronics talaabo talaabo?',
+    promptEn: 'Explain how to use the YAMMO_BEUTY system modules step by step.',
+    promptSo: 'Sidee loo isticmaalaa nidaamka YAMMO_BEUTY talaabo talaabo?',
     icon: HelpCircle,
   },
 ];
@@ -193,7 +193,7 @@ export default function AiAssistant() {
 
   // Initialize messages from localStorage or welcome message
   const [messages, setMessages] = useState(() => {
-    const saved = localStorage.getItem('jile_ai_chat_history');
+    const saved = localStorage.getItem('yammo_beuty_ai_chat_history');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -206,7 +206,7 @@ export default function AiAssistant() {
         id: 'welcome-msg',
         role: 'assistant',
         timestamp: new Date().toISOString(),
-        content: `👋 **Welcome to JILE Electronics AI Assistant!** / **Ku soo dhowow Kaaliyaha Garaadka AI!**
+        content: `👋 **Welcome to YAMMO_BEUTY AI Assistant!** / **Ku soo dhowow Kaaliyaha Garaadka AI!**
 
 I can answer questions about any system module, analyze live sales, check debts, verify inventory levels, calculate profits, and prepare business actions with your confirmation.
 
@@ -219,7 +219,7 @@ I can answer questions about any system module, analyze live sales, check debts,
   const chatEndRef = useRef(null);
 
   useEffect(() => {
-    localStorage.setItem('jile_ai_chat_history', JSON.stringify(messages));
+    localStorage.setItem('yammo_beuty_ai_chat_history', JSON.stringify(messages));
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
@@ -348,7 +348,7 @@ I can answer questions about any system module, analyze live sales, check debts,
           id: 'welcome-msg',
           role: 'assistant',
           timestamp: new Date().toISOString(),
-          content: `👋 **Welcome to JILE Electronics AI Assistant!** / **Ku soo dhowow Kaaliyaha Garaadka AI!**
+          content: `👋 **Welcome to YAMMO_BEUTY AI Assistant!** / **Ku soo dhowow Kaaliyaha Garaadka AI!**
 
 I can answer questions about any system module, analyze live sales, check debts, verify inventory levels, calculate profits, and prepare business actions with your confirmation.
 
@@ -357,7 +357,7 @@ I can answer questions about any system module, analyze live sales, check debts,
         },
       ];
       setMessages(reset);
-      localStorage.setItem('jile_ai_chat_history', JSON.stringify(reset));
+      localStorage.setItem('yammo_beuty_ai_chat_history', JSON.stringify(reset));
       toast.success(lang === 'so' ? 'Wada-sheekaysigii waa la tiray' : 'Conversation history cleared');
     }
   };
@@ -394,7 +394,7 @@ I can answer questions about any system module, analyze live sales, check debts,
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
-                <span>JILE AI Assistant</span>
+                <span>YAMMO_BEUTY AI Assistant</span>
                 <span className="text-xs px-2 py-0.5 font-bold uppercase rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950/80 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
                   Pro Engine
                 </span>
@@ -493,7 +493,7 @@ I can answer questions about any system module, analyze live sales, check debts,
               >
                 {/* Header row for timestamp & copy */}
                 <div className="flex items-center justify-between text-[11px] mb-1.5 opacity-70">
-                  <span className="font-semibold">{isUser ? user?.name || 'You' : 'JILE AI Assistant'}</span>
+                  <span className="font-semibold">{isUser ? user?.name || 'You' : 'YAMMO_BEUTY AI Assistant'}</span>
                   <div className="flex items-center gap-1.5">
                     {msg.timestamp && (
                       <span>

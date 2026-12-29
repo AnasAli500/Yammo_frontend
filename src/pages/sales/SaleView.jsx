@@ -51,7 +51,7 @@ export default function SaleView() {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
-    doc.text(settings?.storeName || 'JILE ELECTRONICS', 14, 18);
+    doc.text(settings?.storeName || 'YAMMO_BEUTY', 14, 18);
     
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
@@ -66,7 +66,7 @@ export default function SaleView() {
     doc.setFont('helvetica', 'bold');
     doc.text('STORE INFO', 14, 42);
     doc.setFont('helvetica', 'normal');
-    doc.text(settings?.storeName || 'JILE Electronics', 14, 48);
+    doc.text(settings?.storeName || 'YAMMO_BEUTY', 14, 48);
     doc.text(settings?.address || 'Maka Al Mukarama Road, Mogadishu', 14, 54);
     doc.text(`Phone: ${settings?.phone || '+252 61 000 0000'}`, 14, 60);
 
@@ -107,7 +107,7 @@ export default function SaleView() {
 
     doc.setFontSize(9);
     doc.setTextColor(148, 163, 184);
-    doc.text('Thank you for shopping with JILE Electronics!', 14, y + 36);
+    doc.text('Thank you for shopping with YAMMO_BEUTY!', 14, y + 36);
 
     doc.save(`Receipt_${sale.invoiceNumber}.pdf`);
   };
@@ -159,12 +159,12 @@ export default function SaleView() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-md ring-2 ring-brand-500/20">
-                <img src="/logo.png" alt="JILE Logo" className="h-full w-full object-contain" />
+                <img src="/logo.png" alt="YAMMO_BEUTY Logo" className="h-full w-full object-contain" />
               </div>
               <div>
-                <h1 className="text-2xl font-black tracking-tight flex items-center gap-1">
-                  <span className="text-rose-600">JILE</span>
-                  <span className="text-brand-600 dark:text-brand-400">ELECTRONICS</span>
+                <h1 className="text-2xl font-black tracking-tight flex items-center">
+                  <span className="text-rose-600">YAMMO</span>
+                  <span className="text-brand-600 dark:text-brand-400">_BEUTY</span>
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {settings?.address || 'Maka Al Mukarama Road, Mogadishu'}
@@ -259,7 +259,7 @@ export default function SaleView() {
             <p className="font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Terms & Conditions</p>
             <p>1. Returns accepted within 7 days with original receipt.</p>
             <p>2. Warranty valid according to manufacturer policy.</p>
-            <p className="pt-2 font-semibold text-brand-600 dark:text-brand-400">Thank you for choosing JILE Electronics!</p>
+            <p className="pt-2 font-semibold text-brand-600 dark:text-brand-400">Thank you for choosing YAMMO_BEUTY!</p>
           </div>
 
           <div className="w-full sm:w-64 space-y-2 text-sm bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">

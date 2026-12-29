@@ -52,7 +52,7 @@ export default class ErrorBoundary extends React.Component {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-white">Something went wrong</h1>
-                <p className="text-xs text-slate-400">JILE Electronics Application Error</p>
+                <p className="text-xs text-slate-400">YAMMO_BEUTY Application Error</p>
               </div>
             </div>
 

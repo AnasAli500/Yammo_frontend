@@ -14,7 +14,7 @@ export default function AIAssistant() {
     {
       role: 'assistant',
       content:
-        "Hello! I am your JILE Electronics AI assistant. Ask me anything about POS, sales, inventory, customers, or reports.",
+        "Hello! I am your YAMMO_BEUTY AI assistant. Ask me anything about POS, sales, inventory, customers, or reports.",
     },
   ]);
   const [input, setInput] = useState('');
@@ -49,7 +49,7 @@ export default function AIAssistant() {
     try {
       // Build messages payload for backend (role, content), omitting initial greeting
       const outgoingMessages = newMessages
-        .filter((m) => m && m.content && !m.content.includes('Hello! I am your JILE Electronics AI assistant.'))
+        .filter((m) => m && m.content && !m.content.includes('Hello! I am your YAMMO_BEUTY AI assistant.'))
         .map((m) => ({
           role: m.role,
           content: m.content,
@@ -84,7 +84,7 @@ export default function AIAssistant() {
       {
         role: 'assistant',
         content:
-          "Hello! I am your JILE Electronics AI assistant. Ask me anything about POS, sales, inventory, customers, or reports.",
+          "Hello! I am your YAMMO_BEUTY AI assistant. Ask me anything about POS, sales, inventory, customers, or reports.",
       },
     ]);
     setError('');
@@ -118,7 +118,7 @@ export default function AIAssistant() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-extrabold text-white">
-                    <span className="text-rose-500">JILE</span> AI Assistant
+                    <span className="text-rose-500">YAMMO_BEUTY</span> AI Assistant
                   </h3>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />

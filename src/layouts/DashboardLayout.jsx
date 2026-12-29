@@ -35,9 +35,9 @@ export default function DashboardLayout() {
               <Menu size={20} />
             </button>
             <div className="flex items-center gap-2 lg:hidden">
-              <img src="/logo.png" alt="JILE Logo" className="h-8 w-8 object-contain" />
+              <img src="/logo.png" alt="YAMMO_BEUTY Logo" className="h-8 w-8 object-contain" />
               <span className="font-extrabold text-slate-900 dark:text-white text-sm">
-                <span className="text-rose-500">JILE</span> Electronics
+                <span className="text-rose-500">YAMMO</span><span className="text-brand-500">_BEUTY</span>
               </span>
             </div>
             <div className="hidden lg:block">

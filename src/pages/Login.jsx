@@ -21,7 +21,7 @@ export default function Login() {
     setError('');
     try {
       await login(email, password);
-      toast.success('Welcome back to JILE Electronics!');
+      toast.success('Welcome back to YAMMO_BEUTY!');
     } catch (err) {
       const message =
         err.response?.data?.message ||
@@ -48,11 +48,11 @@ export default function Login() {
           {/* Logo Container */}
           <div className="text-center mb-6">
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-white p-2.5 shadow-2xl shadow-brand-500/20 ring-4 ring-slate-800">
-              <img src="/logo.png" alt="JILE Electronics Logo" className="h-full w-full object-contain" />
+              <img src="/logo.png" alt="YAMMO_BEUTY Logo" className="h-full w-full object-contain" />
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-white flex items-center justify-center gap-1.5">
-              <span className="text-rose-500">JILE</span>
-              <span className="text-brand-400">ELECTRONICS</span>
+            <h1 className="text-2xl font-black tracking-tight text-white flex items-center justify-center">
+              <span className="text-rose-500">YAMMO</span>
+              <span className="text-brand-400">_BEUTY</span>
             </h1>
             <p className="mt-1 text-xs font-medium text-slate-400">
               Enterprise POS & Inventory Management System
