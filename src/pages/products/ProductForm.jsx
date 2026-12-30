@@ -21,7 +21,7 @@ export default function ProductForm() {
         const p = res.data.data.product;
         setForm({
           name: p.name,
-          sku: p.sku,
+          sku: p.sku || '',
           category: p.category?._id || p.category,
           sellingPrice: p.sellingPrice,
           purchasePrice: p.purchasePrice,
@@ -41,6 +41,7 @@ export default function ProductForm() {
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => {
       if (id && k === 'currentStock') return;
+      if (!id && k === 'sku' && !String(v).trim()) return;
       fd.append(k, v);
     });
     if (image) fd.append('image', image);
@@ -59,8 +60,8 @@ export default function ProductForm() {
           <input className="input" value={form.name} onChange={set('name')} required />
         </div>
         <div>
-          <label className="label">SKU</label>
-          <input className="input" value={form.sku} onChange={set('sku')} required />
+          <label className="label">SKU <span className="text-xs font-normal text-slate-400">(optional)</span></label>
+          <input className="input" value={form.sku} onChange={set('sku')} placeholder="Optional" />
         </div>
         <div>
           <label className="label">Category</label>

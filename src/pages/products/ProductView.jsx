@@ -38,7 +38,7 @@ export default function ProductView() {
     <div className="space-y-6">
       <PageHeader
         title={product.name}
-        subtitle={`SKU: ${product.sku} · Category: ${product.category?.name || 'Uncategorized'}`}
+        subtitle={product.sku ? `SKU: ${product.sku} · Category: ${product.category?.name || 'Uncategorized'}` : `Category: ${product.category?.name || 'Uncategorized'}`}
         action={
           <div className="flex items-center gap-2">
             <Button onClick={() => setOpenAddStock(true)} className="flex items-center gap-1.5">
@@ -73,7 +73,7 @@ export default function ProductView() {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
               <span className="text-slate-500">SKU</span>
-              <span className="font-mono font-bold text-slate-900 dark:text-white">{product.sku}</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">{product.sku || '—'}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
               <span className="text-slate-500">Category</span>

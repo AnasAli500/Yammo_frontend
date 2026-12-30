@@ -67,6 +67,7 @@ export default function ProductModal({ open, onClose, product, onSaved }) {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => {
         if (isEdit && k === 'currentStock') return;
+        if (!isEdit && k === 'sku' && !String(v).trim()) return;
         fd.append(k, v);
       });
       if (image) {
@@ -98,8 +99,8 @@ export default function ProductModal({ open, onClose, product, onSaved }) {
           <input className="input" value={form.name} onChange={setField('name')} required />
         </div>
         <div>
-          <label className="label">SKU</label>
-          <input className="input" value={form.sku} onChange={setField('sku')} required />
+          <label className="label">SKU <span className="text-xs font-normal text-slate-400">(optional)</span></label>
+          <input className="input" value={form.sku} onChange={setField('sku')} placeholder="Optional" />
         </div>
         <div>
           <label className="label">Category</label>

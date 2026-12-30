@@ -131,7 +131,7 @@ export default function Products() {
           rows={rows}
           columns={[
             { key: 'name', label: 'Product', sort: true, render: (r) => r.name },
-            { key: 'sku', label: 'SKU', sort: true },
+            { key: 'sku', label: 'SKU', sort: true, render: (r) => r.sku || '—' },
             { key: 'category', label: 'Category', render: (r) => r.category?.name },
             { key: 'purchasePrice', label: 'Purchase', render: (r) => money(r.purchasePrice) },
             { key: 'sellingPrice', label: 'Selling', render: (r) => money(r.sellingPrice) },

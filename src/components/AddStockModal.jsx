@@ -175,7 +175,9 @@ export default function AddStockModal({ open, onClose, product, products = DEFAU
                   <Package size={18} className="text-brand-500" />
                   <span>{activeProduct?.name}</span>
                 </h4>
-                <p className="text-xs font-mono text-slate-400 mt-0.5">SKU: {activeProduct?.sku}</p>
+                {activeProduct?.sku && (
+                  <p className="text-xs font-mono text-slate-400 mt-0.5">SKU: {activeProduct.sku}</p>
+                )}
               </div>
               <div className="text-left sm:text-right">
                 <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">

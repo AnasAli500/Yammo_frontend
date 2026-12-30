@@ -252,7 +252,7 @@ export default function Dashboard() {
           <Table
             columns={[
               { key: 'name', label: 'Product Name', render: (r) => <span className="font-semibold">{r.name}</span> },
-              { key: 'sku', label: 'SKU', render: (r) => <span className="font-mono text-xs">{r.sku}</span> },
+              { key: 'sku', label: 'SKU', render: (r) => <span className="font-mono text-xs">{r.sku || '—'}</span> },
               { key: 'currentStock', label: 'Current Stock', render: (r) => <span className="font-bold text-rose-600 dark:text-rose-400">{r.currentStock}</span> },
               { key: 'minStock', label: 'Minimum Required', render: (r) => r.minStock },
               {
